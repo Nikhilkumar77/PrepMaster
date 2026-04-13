@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - PrepMaster</title>
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <a href="/" class="logo">PrepMaster</a>
+            <div class="user-info">
+                <span class="username" id="current-username"></span>
+                <button class="btn btn-sm" onclick="logout()">Logout</button>
+            </div>
+        </div>
+    </header>
+    
+    <div class="container">
+        <div class="dashboard">
+            <aside class="sidebar">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-label">Total Questions</div>
+                        <div class="stat-value" id="total-questions">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Due for Review</div>
+                        <div class="stat-value" id="due-questions">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Success Rate</div>
+                        <div class="stat-value" id="success-rate">0%</div>
+                    </div>
+                </div>
+                
+                <div class="category-filter">
+                    <h3>// Categories</h3>
+                    <div class="category-list">
+                        <button class="category-btn active" data-category="all">All Questions</button>
+                        <button class="category-btn" data-category="due">Due for Review</button>
+                    </div>
+                    <div id="dynamic-categories"></div>
+                </div>
+            </aside>
+            
+            <main class="main-content">
+                <div class="content-header">
+                    <h2 id="view-title">All Questions</h2>
+                    <div class="action-buttons">
+                        <button class="btn btn-primary" onclick="openAddModal()">+ Add Question</button>
+                        <button class="btn btn-success" onclick="startReview()">Start Review</button>
+                    </div>
+                </div>
+                
+                <div id="questions-container">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📝</div>
+                        <h3>No questions yet</h3>
+                        <p>Add your first interview question to get started</p>
+                    </div>
+                </div>
+                
+                <div id="flashcard-view" style="display: none;">
+                    <div class="flashcard-container">
+                        <div class="flashcard" id="flashcard" onclick="flipCard()">
+                            <div class="flashcard-face flashcard-front">
+                                <span class="flashcard-label">QUESTION</span>
+                                <div class="flashcard-content" id="question-content"></div>
+                                <div class="flashcard-hint">Click to reveal answer →</div>
+                            </div>
+                            <div class="flashcard-face flashcard-back">
+                                <span class="flashcard-label">ANSWER</span>
+                                <div class="flashcard-content" id="answer-content"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="performance-buttons">
+                        <button class="performance-btn performance-btn-0" onclick="recordPerformance(0)">
+                            Blank<br><small>Total blackout</small>
+                        </button>
+                        <button class="performance-btn performance-btn-1" onclick="recordPerformance(1)">
+                            Wrong<br><small>Incorrect answer</small>
+                        </button>
+                        <button class="performance-btn performance-btn-2" onclick="recordPerformance(2)">
+                            Hard<br><small>Correct w/ difficulty</small>
+                        </button>
+                        <button class="performance-btn performance-btn-3" onclick="recordPerformance(3)">
+                            Good<br><small>Correct w/ hesitation</small>
+                        </button>
+                        <button class="performance-btn performance-btn-4" onclick="recordPerformance(4)">
+                            Easy<br><small>Correct easily</small>
+                        </button>
+                        <button class="performance-btn performance-btn-5" onclick="recordPerformance(5)">
+                            Perfect<br><small>Perfect recall</small>
+                        </button>
+                    </div>
+                    
+                    <div style="text-align: center; margin-top: 2rem;">
+                        <button class="btn" onclick="exitReview()">Exit Review</button>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+    
+    <!-- Add/Edit Question Modal -->
+    <div id="question-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-title">Add Question</h3>
+                <button class="close-modal" onclick="closeModal()">&times;</button>
+            </div>
+            
+            <form id="question-form">
+                <input type="hidden" id="question-id">
+                
+                <div class="form-group">
+                    <label for="category">Category</label>
+                    <select id="category" class="form-control" required>
+                        <option value="Java">Java</option>
+                        <option value="SQL">SQL</option>
+                        <option value="Frontend">Frontend</option>
+                        <option value="System Design">System Design</option>
+                        <option value="Data Structures">Data Structures</option>
+                        <option value="Algorithms">Algorithms</option>
+                        <option value="Spring">Spring</option>
+                        <option value="Database">Database</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="difficulty">Difficulty</label>
+                    <select id="difficulty" class="form-control" required>
+                        <option value="EASY">Easy</option>
+                        <option value="MEDIUM">Medium</option>
+                        <option value="HARD">Hard</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="question">Question</label>
+                    <textarea 
+                        id="question" 
+                        class="form-control" 
+                        required
+                        placeholder="Enter your interview question..."
+                    ></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="answer">Answer</label>
+                    <textarea 
+                        id="answer" 
+                        class="form-control" 
+                        required
+                        placeholder="Enter the answer or key points..."
+                    ></textarea>
+                </div>
+                
+                <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+                    <button type="button" class="btn" onclick="closeModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Question</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <script src="/js/auth.js"></script>
+    <script src="/js/app.js"></script>
+</body>
+</html>
